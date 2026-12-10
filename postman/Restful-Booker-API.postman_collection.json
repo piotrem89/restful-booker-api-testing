@@ -586,7 +586,18 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 400\", function () {\n    pm.response.to.have.status(400);\n});\n\npm.test(\"Response time is less than 1000ms\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(1000);\n});\n\npm.test(\"Content-Type header is present\", function () {\n    pm.response.to.have.header(\"Content-Type\");\n});\n"
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response time is less than 1000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "});",
+              "",
+              "pm.test(\"Content-Type header is present\", function () {",
+              "    pm.response.to.have.header(\"Content-Type\");",
+              "});",
+              ""
             ]
           }
         }
@@ -596,7 +607,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\n    \"firstname\": \"Peter\",\n    \"totalprice\": 1254,\n    \"depositpaid\": true,\n    \"bookingdates\": {\n        \"checkin\": \"01-01-2026\",\n        \"checkout\": \"07-01-2026\"\n    },\n    \"additionalneeds\": \"Breakfast\"\n}",
+          "raw": "{\n    \"firstname\": \"Peter\",\n    \"lastname\": \"Mat\",\n    \"totalprice\": 1254,\n    \"depositpaid\": true,\n    \"bookingdates\": {\n        \"checkin\": \"01-01-2026\",\n        \"checkout\": \"07-01-2026\"\n    },\n    \"additionalneeds\": \"Breakfast\"\n}",
           "options": {
             "raw": {
               "language": "json"

@@ -731,7 +731,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"firstname\": \"Peter\",\r\n    \"lastname\": \"Mat\",\r\n    \"totalprice\": 1254,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-01-01\",\r\n        \"checkout\": \"2026-01-07\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "raw": "{\r\n    \"firstname\": \"Anna\",\r\n    \"lastname\": \"Mag\",\r\n    \"totalprice\": 1300,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-01-02\",\r\n        \"checkout\": \"2026-01-08\"\r\n    },\r\n    \"additionalneeds\": \"Balcony\"\r\n}",
           "options": {
             "raw": {
               "language": "json"

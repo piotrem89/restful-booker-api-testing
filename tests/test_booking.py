@@ -1,5 +1,9 @@
+from http.cookiejar import Cookie
+
 import requests as rq
 import pytest
+
+from tests.conftest import auth_token
 
 
 def test_get_all_booking_ids(base_url):
@@ -158,3 +162,173 @@ def test_create_booking_invalid_date_format(base_url):
     assert response.status_code == 400
     assert response.elapsed.total_seconds() < 2.0
     assert "Content-Type" in response.headers
+
+
+def test_full_update_booking_success(base_url, auth_token, created_booking_id):
+    """TC_UPDATE_001 - Full update booking with valid auth token"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    payload = {
+        "firstname": "Anna",
+        "lastname": "Mag",
+        "totalprice": 1300,
+        "depositpaid": False,
+        "bookingdates": {
+            "checkin": "2026-01-02",
+            "checkout": "2026-01-08"
+        },
+        "additionalneeds": "Balcony"
+    }
+    headers = {"Cookie": f"token={auth_token}"}
+    response = rq.put(url, json=payload, headers=headers)
+    response_data = response.json()
+
+    assert response.status_code == 200
+    assert response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in response.headers
+    assert response_data == payload
+
+
+def test_full_update_booking_invalid_token(base_url, created_booking_id):
+    """TC_UPDATE_002 - Full update booking with invalid auth token"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    payload = {
+        "firstname": "Anna",
+        "lastname": "Mag",
+        "totalprice": 1300,
+        "depositpaid": False,
+        "bookingdates": {
+            "checkin": "2026-01-02",
+            "checkout": "2026-01-08"
+        },
+        "additionalneeds": "Balcony"
+    }
+    headers = {"Cookie": "token=invalid_token"}
+    response = rq.put(url, json=payload, headers=headers)
+
+    assert response.status_code == 403
+    assert response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in response.headers
+    assert response.text == "Forbidden"
+
+
+def test_full_update_booking_without_token(base_url, created_booking_id):
+    """TC_UPDATE_003 - Full update booking without auth token"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    payload = {
+        "firstname": "Anna",
+        "lastname": "Mag",
+        "totalprice": 1300,
+        "depositpaid": False,
+        "bookingdates": {
+            "checkin": "2026-01-02",
+            "checkout": "2026-01-08"
+        },
+        "additionalneeds": "Balcony"
+    }
+    response = rq.put(url, json=payload)
+
+    assert response.status_code == 403
+    assert response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in response.headers
+    assert response.text == "Forbidden"
+
+
+@pytest.mark.xfail(reason="Known API defect: Restful-Booker returns 200 instead of 400 when checkout date is before checkin date")
+def test_full_update_booking_invalid_dates(base_url, auth_token, created_booking_id):
+    """TC_UPDATE_004 - Full update booking with checkout date before checkin date"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    payload = {
+        "firstname": "Anna",
+        "lastname": "Mag",
+        "totalprice": 1300,
+        "depositpaid": False,
+        "bookingdates": {
+            "checkin": "2026-01-07",
+            "checkout": "2026-01-01"
+        },
+        "additionalneeds": "Balcony"
+    }
+    headers = {"Cookie": f"token={auth_token}"}
+    response = rq.put(url, json=payload, headers=headers)
+
+    assert response.status_code == 400
+    assert response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in response.headers
+    assert response.text == "Bad Request"
+
+
+def test_partial_update_booking_success(base_url, auth_token, created_booking_id):
+    """TC_UPDATE_005 - Partial update booking (first name only)"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    payload = {"firstname": "James"}
+    headers = {"Cookie": f"token={auth_token}"}
+    response = rq.patch(url, json=payload, headers=headers)
+    response_data = response.json()
+
+    assert response.status_code == 200
+    assert response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in response.headers
+    assert response_data["firstname"] == "James"
+    assert response_data["lastname"] == "Mat"
+    assert response_data["totalprice"] == 1254
+    assert response_data["depositpaid"] is True
+    assert response_data["bookingdates"]["checkin"] == "2026-01-01"
+    assert response_data["bookingdates"]["checkout"] == "2026-01-05"
+    assert response_data["additionalneeds"] == "Breakfast"
+
+
+@pytest.mark.xfail(reason="Known API defect: Restful-Booker returns 200 with null totalprice instead of 400 on invalid data type")
+def test_partial_update_booking_invalid_data_type(base_url, auth_token, created_booking_id):
+    """TC_UPDATE_006 - Partial update with invalid data type"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    payload = {"totalprice": "invalid"}
+    headers = {"Cookie": f"token={auth_token}"}
+    response = rq.patch(url, json=payload, headers=headers)
+
+    assert response.status_code == 400
+    assert response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in response.headers
+    assert response.text == "Bad Request"
+
+
+def test_delete_booking_invalid_token(base_url, created_booking_id):
+    """TC_DELETE_001 - Delete booking with invalid auth token"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    headers = {"Cookie": "token=invalid_token"}
+    response = rq.delete(url, headers=headers)
+
+    assert response.status_code == 403
+    assert response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in response.headers
+    assert "Forbidden" in response.text
+
+
+def test_delete_booking_without_token(base_url, created_booking_id):
+    """TC_DELETE_002 - Delete booking without auth token"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    response = rq.delete(url)
+
+    assert response.status_code == 403
+    assert response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in response.headers
+    assert "Forbidden" in response.text
+
+
+def test_delete_booking_success_and_verify(base_url, auth_token, created_booking_id):
+    """TC_DELETE_003 - Delete booking with valid auth token
+        TC_DELETE_004 - Verify booking is removed after deletion"""
+    url = f"{base_url}/booking/{created_booking_id}"
+    headers = {"Cookie": f"token={auth_token}"}
+    delete_response = rq.delete(url, headers=headers)
+
+    assert delete_response.status_code == 201
+    assert delete_response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in delete_response.headers
+    assert "Created" in delete_response.text
+
+    get_response = rq.get(url)
+
+    assert get_response.status_code == 404
+    assert get_response.elapsed.total_seconds() < 2.0
+    assert "Content-Type" in get_response.headers
+    assert "Not Found" in get_response.text
